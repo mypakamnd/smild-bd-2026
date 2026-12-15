@@ -3,7 +3,9 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14122b">
+  <meta name="color-scheme" content="dark">
   <title>The Shrine of Ten Blessings</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,6 +31,13 @@
     html,
     body {
       margin: 0;
+    }
+
+    /* สีพื้นของ html: Safari บน iPhone ใช้สีนี้ระบายแถบสถานะด้านบนและแถบเครื่องมือด้านล่าง
+       ถ้าไม่กำหนดจะเป็นสีขาว */
+    html {
+      background-color: #14122b;
+      color-scheme: dark;
     }
 
     body {
@@ -70,6 +79,8 @@
       font: inherit;
       color: inherit;
       cursor: pointer;
+      touch-action: manipulation;
+      /* กันซูมเมื่อแตะรัว ๆ บน iPhone */
     }
 
     button:focus-visible,
@@ -449,12 +460,24 @@
     }
 
     /* ---------- บทที่ 3 ---------- */
+    /* พื้นที่เขย่าเซียมซี: กระบอกอยู่ล่างกลาง ไม้ที่หนีออกมาวิ่งได้ทั่วพื้นที่ */
+    .kuji-area {
+      position: relative;
+      width: 100%;
+      height: 320px;
+    }
+
     .omikuji {
       width: 110px;
       height: 160px;
-      margin-top: 64px;
-      position: relative;
+      position: absolute;
+      bottom: 0;
+      left: calc(50% - 55px);
       isolation: isolate;
+      background: none;
+      border: 0;
+      padding: 0;
+      transform-origin: 50% 90%;
     }
 
     .omikuji .body {
@@ -472,17 +495,22 @@
       font-weight: 700;
     }
 
-    .omikuji.shaking {
-      animation: rattle .18s linear infinite;
+    .omikuji.jolt {
+      animation: jolt .32s ease;
     }
 
-    @keyframes rattle {
-      25% {
-        transform: rotate(-9deg) translateY(-4px);
+    /* --a = ความแรงของการเขย่า ยิ่งแตะมากยิ่งเหวี่ยงแรง */
+    @keyframes jolt {
+      20% {
+        transform: rotate(calc(var(--a, 6deg) * -1)) translateY(-8px);
       }
 
-      75% {
-        transform: rotate(9deg) translateY(2px);
+      50% {
+        transform: rotate(var(--a, 6deg)) translateY(2px);
+      }
+
+      80% {
+        transform: rotate(calc(var(--a, 6deg) * -.4));
       }
     }
 
@@ -499,8 +527,145 @@
       transition: transform .7s ease;
     }
 
-    .omikuji.out .stick {
+    .omikuji.peek .stick {
       transform: translateY(-58px);
+    }
+
+    .omikuji.pop .stick {
+      transform: translateY(-170px);
+      opacity: 0;
+      transition: transform .3s ease-in, opacity .3s ease-in;
+    }
+
+    .shake-meter {
+      width: 160px;
+      height: 6px;
+      border-radius: 99px;
+      background: #ffffff1a;
+      overflow: hidden;
+    }
+
+    .shake-meter i {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--gold), var(--red));
+      transition: width .25s ease;
+    }
+
+    /* ไม้เซียมซีที่กระโดดหนี: ปุ่มกว้างกว่าตัวไม้ ให้แตะโดนง่ายบนมือถือ */
+    .kuji-run {
+      position: absolute;
+      z-index: 3;
+      width: 60px;
+      height: 120px;
+      padding: 0;
+      background: none;
+      border: 0;
+      translate: -50% -50%;
+      transition: left .35s cubic-bezier(.3, 1.4, .5, 1), top .35s cubic-bezier(.3, 1.4, .5, 1);
+    }
+
+    .kuji-run .s {
+      display: block;
+      width: 22px;
+      height: 100px;
+      margin: 0 auto;
+      border-radius: 4px;
+      background: linear-gradient(var(--red) 0 26px, #e9d5a7 26px);
+      box-shadow: 0 6px 16px #0007;
+      animation: wiggle .5s ease-in-out infinite;
+    }
+
+    .kuji-run .s b {
+      display: block;
+      padding-top: 3px;
+      font-family: "Songti SC", "Noto Serif CJK SC", "MS Mincho", serif;
+      font-size: 14px;
+      color: #fff;
+      line-height: 1.4;
+    }
+
+    .kuji-run.caught .s {
+      animation: none;
+      box-shadow: 0 0 30px 8px #e2b65aaa;
+    }
+
+    @keyframes wiggle {
+
+      0%,
+      100% {
+        rotate: -10deg;
+      }
+
+      50% {
+        rotate: 10deg;
+      }
+    }
+
+    /* ใบเซียมซีที่ยังพับอยู่ แกล้งไม่ยอมเปิดสักพัก */
+    .folded {
+      width: 92px;
+      height: 190px;
+      margin-top: 20px;
+      padding: 0;
+      border: 0;
+      background: #fbf7ec;
+      box-shadow: 0 14px 34px #0009, inset -10px 0 0 #00000010;
+      border-radius: 3px;
+      position: relative;
+      display: grid;
+      place-items: center;
+      transition: transform .3s ease;
+    }
+
+    .folded::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 44%;
+      height: 26px;
+      background: var(--red);
+    }
+
+    .folded b {
+      position: relative;
+      writing-mode: vertical-rl;
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", "Songti SC", "MS Mincho", serif;
+      font-size: 18px;
+      letter-spacing: .3em;
+      color: var(--paper-ink);
+      background: #fbf7ec;
+      padding: 6px 2px;
+    }
+
+    .folded.tease {
+      animation: tease .5s ease;
+    }
+
+    @keyframes tease {
+      25% {
+        transform: rotate(-8deg) scaleX(1.12);
+      }
+
+      50% {
+        transform: rotate(6deg) scaleX(.94);
+      }
+
+      75% {
+        transform: rotate(-3deg);
+      }
+    }
+
+    .folded.dodge {
+      transform: translateX(var(--dx, 60px)) rotate(10deg);
+    }
+
+    .folded.open {
+      transform: scale(1.6, 1.3);
+      opacity: 0;
+      transition: transform .5s ease, opacity .5s ease;
     }
 
     /* ใบเซียมซีแบบญี่ปุ่น (omikuji): กระดาษขาวแนวตั้ง กรอบแดง อักษรคันจิ */
@@ -960,6 +1125,127 @@
       backdrop-filter: blur(3px);
     }
 
+    /* ภาพศาลเจ้ายามค่ำคืนใต้กล่องข้อความ หลังจุดโคมครบ */
+    .night {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #ffffff22;
+      animation: fade 1s ease both;
+    }
+
+    .night svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .night .tw {
+      animation: twinkle 3s ease-in-out var(--d) infinite;
+    }
+
+    @keyframes twinkle {
+      50% {
+        opacity: .2;
+      }
+    }
+
+    .night .on {
+      opacity: 0;
+      animation: lightUp 1s ease var(--d) forwards;
+    }
+
+    @keyframes lightUp {
+      0% {
+        opacity: 0;
+      }
+
+      40% {
+        opacity: 1;
+      }
+
+      55% {
+        opacity: .55;
+      }
+
+      100% {
+        opacity: 1;
+      }
+    }
+
+    .night .halo {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: flicker 2.8s ease-in-out infinite;
+    }
+
+    @keyframes flicker {
+      50% {
+        transform: scale(1.15);
+        opacity: .75;
+      }
+    }
+
+    .night .win,
+    .night .warm {
+      opacity: 0;
+      animation: lightUp 1.4s ease 4.6s forwards;
+    }
+
+    .night .spark {
+      opacity: 0;
+      animation: rise 4s ease-out var(--d) infinite;
+    }
+
+    @keyframes rise {
+      0% {
+        opacity: 0;
+        transform: translateY(0);
+      }
+
+      20% {
+        opacity: 1;
+      }
+
+      100% {
+        opacity: 0;
+        transform: translateY(-60px);
+      }
+    }
+
+    /* จดหมายจากคนทำเว็บ */
+    .letter {
+      width: 100%;
+      max-width: 440px;
+      background: #fbf7ec;
+      color: var(--paper-ink);
+      border-radius: 6px;
+      padding: 28px 26px 24px;
+      text-align: left;
+      box-shadow: 0 14px 40px #0009;
+      border-top: 6px solid var(--red);
+      animation: fade .8s ease both;
+    }
+
+    .letter .to {
+      font-family: "Mitr", "Prompt", sans-serif;
+      font-weight: 500;
+      color: var(--red);
+      margin-bottom: 12px;
+    }
+
+    .letter p+p {
+      margin-top: 10px;
+    }
+
+    .letter .sign {
+      margin-top: 18px;
+      text-align: right;
+      font-family: "Mitr", "Prompt", sans-serif;
+      color: var(--red);
+    }
+
     .final h1 {
       font-size: clamp(30px, 7vw, 46px);
       color: var(--gold);
@@ -979,6 +1265,13 @@
 
     @media (prefers-reduced-motion: reduce) {
 
+      /* ไม่มีแอนิเมชัน: แสดงโคมและแสงในศาลเจ้าที่จุดแล้วทันที */
+      .night .on,
+      .night .win,
+      .night .warm {
+        opacity: 1;
+      }
+
       *,
       *::before,
       *::after {
@@ -992,7 +1285,8 @@
 <body>
 
   <main id="stage"></main>
-  <footer class="credit">© 2026 The Shrine of Ten Blessings<br>made with<span aria-label="love">♡</span> by melphiis</footer>
+  <footer class="credit">© 2026 The Shrine of Ten Blessings<br>made with<span aria-label="love">♡</span> by melphiis
+  </footer>
 
   <script>
     // =====================================================================
@@ -1042,17 +1336,28 @@
     ];
 
     // พรทั้งสิบในฉากจบ — แทนด้วยคำอวยพรจริงได้ ใส่ชื่อคนอวยพรที่ from (เว้นว่างได้)
+    // จดหมายจากคนทำเว็บ ขึ้นก่อนหน้าสุขสันต์วันเกิด แก้ข้อความได้ตรงนี้ (หนึ่งรายการ = หนึ่งย่อหน้า)
+    const LETTER = {
+      from: 'ไอ่เขี้ยวของพี่มุย',
+      lines: [
+        'อิอิ เล่นมาถึงตรงนี้ยังอ้วง',
+        'ปีนี้คิดไรไม่ออกเลยทำสิ่งนี้มาให้เล่น',
+        'ผมน่ะพูดอวยพรอะไรหวาน ๆ ซึ้ง ๆ ไม่เก่งหรอก แถมขี้เขินด้วย555555 อย่าแซวจ่ะ',
+        'หวังว่าจะชอบนะ แล้วก็สุขสันต์วันเกิดคับ',
+      ],
+    };
+
     const BLESSINGS = [
-      { from: '', text: 'ขอให้ปีนี้เป็นปีที่ใจดีกับสมายด์มาก ๆ' },
-      { from: '', text: 'ขอให้สุขภาพแข็งแรง นอนหลับเต็มอิ่มทุกคืน' },
-      { from: '', text: 'ขอให้ได้กินของอร่อยบ่อย ๆ กับคนที่ชอบ' },
-      { from: '', text: 'ขอให้งานที่ตั้งใจออกมาดีอย่างที่หวัง' },
-      { from: '', text: 'ขอให้ได้ไปเที่ยวที่ที่อยากไปมานาน' },
-      { from: '', text: 'ขอให้มีเวลาให้ตัวเองได้ทำสิ่งที่รัก' },
-      { from: '', text: 'ขอให้เรื่องที่กังวลอยู่ค่อย ๆ คลี่คลาย' },
-      { from: '', text: 'ขอให้มีเรื่องให้หัวเราะเสียงดังทุกสัปดาห์' },
-      { from: '', text: 'ขอให้รู้ไว้ว่ามีคนรักและเอาใจช่วยอยู่เสมอ' },
-      { from: '', text: 'ขอให้ยิ้มได้สมชื่อไปตลอดทั้งปี' },
+      { from: '', text: 'ขอให้เป็นปีที่ดีของคุณ' },
+      { from: '', text: 'ขอให้คุณสุขภาพแข็งแรง นอนหลับเต็มอิ่ม หลับไม่ฝันทุกคืน' },
+      { from: '', text: 'ขอให้ได้กินของอร่อยบ่อย ๆ ทุกวัน' },
+      { from: '', text: 'ขอให้งานเซตันของคุณออกมาดีอย่างที่หวัง' },
+      { from: '', text: 'ขอให้ได้ไปเที่ยวฮีลใจตัวเองบ้าง พักผ่อนคับอ้วง' },
+      { from: '', text: 'ขอให้มีเวลาให้ตัวเอง' },
+      { from: '', text: 'ขอให้ไม่มีเรื่องที่กังวลอยู่มารบกวนจิตใจ' },
+      { from: '', text: 'ขอให้เจอคนรอบตัวที่น่ารักและรักคุณเยอะ ๆ' },
+      { from: '', text: 'ขอให้ยิ้มได้ไปตลอดทั้งปี' },
+      { from: '', text: 'ขอให้มีความสุขกับการเป็นไอดอลและเปล่งประกายบนเวทีเย้อ ๆ เลย' },
     ];
 
     // =====================================================================
@@ -1102,15 +1407,17 @@
     }
 
     // ---- บทสนทนากับผู้พิทักษ์ ----
-    function talk(lines, art) {
+    // below = ภาพประกอบใต้กล่องข้อความ (ข้อความ HTML หรือฟังก์ชันที่คืน HTML) ไม่ใส่ก็ได้
+    function talk(lines, art, below) {
       const scene = () => {
         const list = typeof lines === 'function' ? lines() : lines;
+        const extra = typeof below === 'function' ? below() : (below || '');
         let i = 0;
         const el = show(`${art || MASK}
       <div class="talk-box" role="button" tabindex="0" aria-label="แตะเพื่ออ่านต่อ">
         <div class="who">ผู้พิทักษ์ศาลเจ้า</div><p class="line" aria-live="polite"></p>
         <span class="tap" aria-hidden="true">แตะหน้าจอเพื่ออ่านต่อ ▾</span>
-      </div>`, keepMask ? 'talk cont' : 'talk');
+      </div>${extra}`, keepMask ? 'talk cont' : 'talk');
         const line = el.querySelector('.line');
         const draw = () => {
           line.textContent = list[i];
@@ -1228,20 +1535,122 @@
     }
 
     // ---- บทที่ 3: The Fortune Ceremony ----
+    // เขย่าเซียมซีแบบกวน ๆ: แตะรัวให้เต็มหลอด ไม้โผล่แล้วหดกลับ (หลอก) เขย่าต่ออีกนิด
+    // แล้วไม้กระโดดหนีออกจากกระบอก ต้องไล่จับให้ได้ (หลบสองครั้ง ครั้งที่สามยอมให้จับ ไม่มีแพ้)
     function gameFortune() {
+      const n = Math.floor(Math.random() * FORTUNES.length);
+      state.fortune = { no: n + 1, ...FORTUNES[n] };
       const el = show(`<p class="eyebrow">บททดสอบที่ 3</p>
     <h2>The Fortune Ceremony</h2>
-    <p class="sub">เขย่ากระบอกเซียมซี แล้วลุ้นกันว่าใบไหนจะออกมาหานะ</p>
-    <div class="omikuji"><div class="stick"></div><div class="body">御籤</div></div>
-    <button class="btn">เขย่าเซียมซี</button>`);
-      const box = el.querySelector('.omikuji'), btn = el.querySelector('.btn');
-      btn.onclick = () => {
-        btn.disabled = true;
-        box.classList.add('shaking');
-        const n = Math.floor(Math.random() * FORTUNES.length);
-        state.fortune = { no: n + 1, ...FORTUNES[n] };
-        setTimeout(() => { box.classList.remove('shaking'); box.classList.add('out'); }, 1300);
-        setTimeout(next, 2400);
+    <p class="sub">แตะรัว ๆ เพื่อเขย่ากระบอกเซียมซี แล้วลุ้นว่าใบไหนจะออกมานะ</p>
+    <div class="kuji-area">
+      <button class="omikuji" aria-label="เขย่ากระบอกเซียมซี"><div class="stick"></div><div class="body">御籤</div></button>
+      <button class="kuji-run" hidden aria-label="ไม้เซียมซี"><span class="s"><b>?</b></span></button>
+    </div>
+    <div class="shake-meter" aria-hidden="true"><i></i></div>
+    <p class="caption" aria-live="polite">เริ่มเขย่าได้เลย!</p>
+    <button class="btn">เขย่า!</button>`);
+      const box = el.querySelector('.omikuji'), btn = el.querySelector('.btn'), cap = el.querySelector('.caption');
+      const bar = el.querySelector('.shake-meter i'), run = el.querySelector('.kuji-run');
+      const FAKE = 10, REAL = 14;
+      const say = {
+        1: 'ขยับนิดเดียวเอง แรงอีก!', 3: 'อีก ๆ ไม้ยังหลับอยู่เลย', 5: 'โอ๊ย กระบอกเริ่มเวียนหัวแล้วนะ~',
+        7: 'ได้ยินเสียงกุกกักแล้ว!', 9: 'จะออกแล้ว ๆ!!', 11: 'คราวนี้แรงกว่าเดิมอีก!', 13: 'มาแล้ว ๆ ๆ!!',
+      };
+      let taps = 0, phase = 'shake';
+
+      const shake = () => {
+        if (phase !== 'shake') return;
+        taps++;
+        box.style.setProperty('--a', Math.min(4 + taps * 1.5, 22) + 'deg');
+        box.classList.remove('jolt'); box.offsetWidth; box.classList.add('jolt');
+        bar.style.width = (taps <= FAKE ? taps / FAKE * 100 : 60 + (taps - FAKE) / (REAL - FAKE) * 40) + '%';
+        if (say[taps]) cap.textContent = say[taps];
+        if (taps === FAKE) fakeOut();
+        if (taps === REAL) escape();
+      };
+
+      // ไม้โผล่ออกมาแล้วหดกลับเข้าไป
+      const fakeOut = () => {
+        phase = 'wait'; btn.disabled = true;
+        setTimeout(() => { box.classList.add('peek'); cap.textContent = 'ออกมาแล้ว!'; }, 300);
+        setTimeout(() => {
+          box.classList.remove('peek');
+          cap.textContent = 'อ้าว… หดกลับเข้าไปซะงั้น! เขย่าอีกนิดนึง';
+          bar.style.width = '60%';
+          phase = 'shake'; btn.disabled = false;
+        }, 1300);
+      };
+
+      // ไม้พุ่งออกจากกระบอก แล้ววิ่งหนี
+      let x = 50, tries = 0;
+      const hop = () => {
+        let nx;
+        do { nx = 12 + Math.random() * 76; } while (Math.abs(nx - x) < 25);
+        x = nx;
+        run.style.left = x + '%';
+        run.style.top = (22 + Math.random() * 30) + '%';
+      };
+      const escape = () => {
+        phase = 'catch';
+        btn.hidden = true;
+        box.classList.add('pop');
+        run.style.left = '50%'; run.style.top = '50%';
+        setTimeout(() => {
+          run.hidden = false;
+          run.offsetWidth;
+          hop();
+          cap.textContent = 'ไม้เซียมซีกระโดดหนีไปแล้ว! จับมันเลย';
+        }, 250);
+      };
+      const dodges = ['5555555 จับไม่ได้หรอก~', 'แบร่~ เกือบแล้วนะ'];
+      run.onclick = () => {
+        if (phase !== 'catch') return;
+        tries++;
+        if (tries <= dodges.length) { cap.textContent = dodges[tries - 1]; hop(); return; }
+        phase = 'done';
+        run.classList.add('caught');
+        run.querySelector('b').textContent = KANJI_NO[n] || n + 1;
+        cap.textContent = `โอเค ๆ ยอมแล้ว… จับได้ไม้เซียมซีหมายเลข ${n + 1}!`;
+        setTimeout(next, 1600);
+      };
+
+      btn.onclick = shake;
+      box.onclick = shake;
+    }
+
+    // ใบเซียมซีพับอยู่ แตะเปิดแล้วมันแกล้งไม่ยอมเปิดสามครั้ง ครั้งที่สี่ถึงยอมให้อ่าน
+    function gameUnfold() {
+      const el = show(`<p class="eyebrow">เซียมซีของ${PLAYER}</p>
+    <h2>ใบเซียมซีหมายเลข ${state.fortune.no}</h2>
+    <button class="folded" aria-label="แตะเพื่อเปิดใบเซียมซี"><b lang="ja">御神籤</b></button>
+    <p class="caption" aria-live="polite">แตะเพื่อเปิดใบเซียมซี</p>`);
+      const slip = el.querySelector('.folded'), cap = el.querySelector('.caption');
+      const teases = [
+        'อยากรู้ล่ะสิ~ ยังไม่บอกหรอก',
+        'แอบดูนิดนึงก็ได้… อ๊ะ ไม่ได้ ๆ เขินนะ',
+        'ฮึ่ม… สัญญาก่อนว่าจะยิ้มไม่ว่าเจออะไร',
+      ];
+      let k = 0, busy = false;
+      slip.onclick = () => {
+        if (busy) return;
+        if (k < teases.length) {
+          cap.textContent = teases[k];
+          if (k === 1) {                       // ครั้งที่สองหลบหนีไปด้านข้างแล้วกลับมา
+            slip.style.setProperty('--dx', (Math.random() < .5 ? -1 : 1) * 70 + 'px');
+            slip.classList.add('dodge');
+            busy = true;
+            setTimeout(() => { slip.classList.remove('dodge'); busy = false; }, 600);
+          } else {
+            slip.classList.remove('tease'); slip.offsetWidth; slip.classList.add('tease');
+          }
+          k++;
+          return;
+        }
+        busy = true;
+        cap.textContent = 'โอเค ๆ สัญญาแล้วนะ! เปิดเลย~';
+        slip.classList.add('open');
+        setTimeout(next, 900);
       };
     }
     // ระดับโชคและเลขคันจิของเซียมซีแต่ละใบ (เรียงตามลำดับใน FORTUNES) ทุกใบเป็นโชคดี
@@ -1395,6 +1804,82 @@
       ok.onclick = next;
     }
 
+    // ภาพศาลเจ้ายามค่ำคืน: โคมสองข้างทางเดินค่อย ๆ จุดสว่างทีละดวง จากใกล้ไปไกล สลับซ้ายขวา
+    // ตามด้วยแสงในศาลเจ้า แล้วมีประกายไฟลอยขึ้น สีโคมเป็นสีของแสงที่เลือกในบทที่ 2
+    function nightShrine(c) {
+      const lanterns = [];
+      for (let i = 0; i < 5; i++) {
+        const t = i / 4, y = 184 - t * 62, sc = 1.1 - t * .68, off = 84 - t * 62;
+        for (const side of [-1, 1]) {
+          const x = 160 + side * off, top = y - 22 * sc, cy = top - 7 * sc;
+          const d = .6 + (i * 2 + (side > 0 ? 1 : 0)) * .38;
+          lanterns.push(`<g class="ln" style="--d:${d.toFixed(2)}s">
+            <line x1="${x}" y1="${y}" x2="${x}" y2="${top}" stroke="#0c0b1c" stroke-width="${(2 * sc).toFixed(2)}"/>
+            <ellipse cx="${x}" cy="${cy}" rx="${5 * sc}" ry="${7 * sc}" fill="#3a3456"/>
+            <g class="on">
+              <circle class="halo" cx="${x}" cy="${cy}" r="${20 * sc}" fill="url(#nGlow)"/>
+              <ellipse cx="${x}" cy="${cy}" rx="${5 * sc}" ry="${7 * sc}" fill="${c}"/>
+              <ellipse cx="${x}" cy="${cy}" rx="${2.4 * sc}" ry="${4 * sc}" fill="#fff8"/>
+            </g>
+            <rect x="${x - 3 * sc}" y="${cy - 8 * sc}" width="${6 * sc}" height="${2 * sc}" fill="#0c0b1c"/>
+            <rect x="${x - 3 * sc}" y="${cy + 6 * sc}" width="${6 * sc}" height="${2 * sc}" fill="#0c0b1c"/>
+          </g>`);
+        }
+      }
+      const stars = [[22, 18], [58, 34], [96, 14], [134, 28], [188, 12], [214, 40], [300, 22], [312, 58], [40, 60], [170, 44]]
+        .map(([x, y], i) => `<circle class="tw" cx="${x}" cy="${y}" r="${i % 3 ? .8 : 1.2}" style="--d:${(i * .37).toFixed(2)}s"/>`).join('');
+      const sparks = [[110, 170], [128, 150], [196, 164], [214, 148], [150, 136], [176, 140], [92, 186], [232, 182]]
+        .map(([x, y], i) => `<circle class="spark" cx="${x}" cy="${y}" r="1.1" fill="${c}" style="--d:${(4.8 + i * .45).toFixed(2)}s"/>`).join('');
+      return `<div class="night" aria-hidden="true">
+      <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="nSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#0a0918"/><stop offset=".65" stop-color="#241b45"/><stop offset="1" stop-color="#3b2650"/>
+          </linearGradient>
+          <radialGradient id="nGlow"><stop offset="0" stop-color="${c}" stop-opacity=".75"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>
+          <radialGradient id="nWarm"><stop offset="0" stop-color="#ffd27a" stop-opacity=".7"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+        </defs>
+        <rect width="320" height="200" fill="url(#nSky)"/>
+        <g fill="#fff">${stars}</g>
+        <circle cx="262" cy="36" r="26" fill="#f4ead7" opacity=".08"/>
+        <circle cx="262" cy="36" r="14" fill="#f4ead7" opacity=".9"/>
+        <path d="M0 96L46 70L92 92L140 58L190 88L238 64L290 86L320 74V200H0Z" fill="#221b40"/>
+        <path d="M0 112Q80 98 160 104T320 110V200H0Z" fill="#191431"/>
+        <g class="hall">
+          <circle class="warm" cx="160" cy="92" r="40" fill="url(#nWarm)"/>
+          <rect x="130" y="86" width="60" height="18" fill="#120f26"/>
+          <rect class="win" x="150" y="90" width="20" height="10" fill="#ffd27a"/>
+          <path d="M112 88Q160 74 208 88L198 80Q160 66 122 80Z" fill="#120f26"/>
+          <path d="M126 80Q160 70 194 80" stroke="#d8442f" stroke-width="1" fill="none" opacity=".7"/>
+          <rect x="126" y="104" width="68" height="4" fill="#0e0b1f"/>
+        </g>
+        <path d="M0 122Q160 112 320 122V200H0Z" fill="#120f24"/>
+        <path d="M124 200L151 120H169L196 200Z" fill="#ffffff10"/>
+        <g class="torii" fill="#b5341f">
+          <path d="M136 96Q160 92 184 96L182 100H138Z"/>
+          <rect x="140" y="104" width="40" height="3"/>
+          <rect x="145" y="99" width="4" height="25"/><rect x="171" y="99" width="4" height="25"/>
+        </g>
+        ${lanterns.join('')}
+        ${sparks}
+      </svg>
+    </div>`;
+    }
+
+    function letter() {
+      const el = show(`<p class="eyebrow">จดหมายจากคนทำเว็บ</p>
+    <div class="letter">
+      <p class="to">ถึงพี่มุย</p>
+      ${LETTER.lines.map(() => '<p></p>').join('')}
+      <p class="sign"></p>
+    </div>
+    <button class="btn">ไปต่อ</button>`);
+      // ใส่ข้อความด้วย textContent เพื่อให้พิมพ์อะไรก็ได้ใน LETTER โดยไม่ทำหน้าเว็บพัง
+      el.querySelectorAll('.letter p:not(.to):not(.sign)').forEach((p, i) => { p.textContent = LETTER.lines[i]; });
+      el.querySelector('.sign').textContent = `— ${LETTER.from}`;
+      el.querySelector('.btn').onclick = next;
+    }
+
     function finale() {
       const el = show(`<p class="eyebrow">Remember · Believe · Embrace</p>
     <h1>สุขสันต์วันเกิดนะพี่</h1>
@@ -1433,6 +1918,14 @@
       `แถมถ้าไม่หยุดพัก ก็คงไม่ได้เห็นวิวสวย ๆ แบบนี้ด้วย`,
       `หายใจลึก ๆ สักที… พร้อมเมื่อไหร่ค่อยไปต่อด้วยกันนะ ยอดบันไดไม่หนีไปไหนหรอก`,
     ], VIEW);
+
+    // หลังจุดโคมครบ: ผู้พิทักษ์พูด พร้อมภาพศาลเจ้ายามค่ำคืนที่โคมค่อย ๆ สว่างขึ้นใต้กล่องข้อความ
+    const LIT = talk([
+      `ดูสิ ศาลเจ้าสว่างขนาดนี้ได้ เพราะมีคนฝากพรไว้ให้คุณเยอะแยะเลย`,
+      `จำไว้นะ คุณไม่ได้เดินอยู่คนเดียวเลย`,
+      `ไปกันเถอะ ปีใหม่ของคุณรออยู่แล้ว~`,
+      `อ้อ ก่อนไป มีคนฝากจดหมายไว้ให้คุณด้วยนะ`,
+    ], null, () => nightShrine(state.lantern.color));
 
     const STEPS = [
       [0, title],
@@ -1476,11 +1969,13 @@
       [3, talk([
         `ผ่านมาสองบทแล้ว เก่งมาก! ถึงเวลาพิธีรับพรแล้วล่ะ`,
         `ในหีบนี้มีเซียมซีสิบใบ กับเครื่องรางสิบชิ้นเลยนะ`,
-        `มาเขย่าเซียมซีกันก่อนดีกว่า`,
+        `มาเขย่าเซียมซีกันก่อน… แต่บอกไว้ก่อนนะ เซียมซีที่นี่ขี้เล่นนิดนึง`,
       ])],
       [3, gameFortune],
+      [3, gameUnfold],
       [3, showFortune],
       [3, talk([
+        `ฮ่า ๆ เซียมซีที่นี่ซนจริง ๆ ขอโทษแทนด้วยนะ`,
         `เซียมซีบอกได้แค่ว่าอาจมีอะไรรออยู่ข้างหน้านะ แต่ไม่มีอะไรในศาลเจ้านี้มากำหนดได้หรอกว่าคุณต้องเป็นใคร`,
         `ต่อไป ลองเลือกเครื่องรางหนึ่งชิ้นด้วยมือตัวเองดูนะ`,
       ])],
@@ -1503,16 +1998,13 @@
         `โคมสิบดวงนี้ยังดับอยู่เลย ช่วยจุดด้วยแสงที่เลือกไว้หน่อยนะ`,
       ])],
       [3, gameBlessings],
-      [3, talk([
-        `ดูสิ ศาลเจ้าสว่างขนาดนี้ได้ เพราะมีคนฝากพรไว้ให้คุณเยอะแยะเลย`,
-        `จำไว้นะ คุณไม่ได้เดินอยู่คนเดียวเลย`,
-        `ไปกันเถอะ ปีใหม่ของคุณรออยู่แล้ว~`,
-      ])],
+      [3, LIT],
+      [3, letter],
       [3, finale],
     ];
 
-    // ทางลัดสำหรับทดสอบ: เปิด index.html#bless (หรือ #seal #lantern #fortune #charm #stairs #rest #final) เพื่อข้ามไปฉากนั้น
-    const JUMP = { seal: gameSeal, lantern: gameLanterns, fortune: gameFortune, charm: gameCharm, stairs: STAIRS_UP, rest: REST, bless: gameBlessings, final: finale };
+    // ทางลัดสำหรับทดสอบ: เปิด index.html#bless (หรือ #seal #lantern #fortune #charm #stairs #rest #lit #letter #final) เพื่อข้ามไปฉากนั้น
+    const JUMP = { seal: gameSeal, lantern: gameLanterns, fortune: gameFortune, charm: gameCharm, stairs: STAIRS_UP, rest: REST, bless: gameBlessings, lit: LIT, letter, final: finale };
     const jumpTo = STEPS.findIndex(s => s[1] === JUMP[location.hash.slice(1)]);
     if (jumpTo > 0) {
       step = jumpTo;
