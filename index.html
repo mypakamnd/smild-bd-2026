@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Shrine of Ten Blessings</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500&family=Prompt:wght@400;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --night: #14122b;
+      --night-2: #1f1b3d;
+      --ink: #0c0b1c;
+      --red: #d8442f;
+      --gold: #e2b65a;
+      --blue: #5b8def;
+      --paper: #f4ead7;
+      --paper-ink: #3a2a1c;
+      --mist: #b9b3d6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+    }
+
+    body {
+      min-height: 100dvh;
+      font-family: "Prompt", "Sukhumvit Set", "Kanit", system-ui, sans-serif;
+      color: var(--paper);
+      line-height: 1.7;
+      background:
+        radial-gradient(1px 1px at 12% 18%, #fff8 50%, transparent 51%),
+        radial-gradient(1px 1px at 78% 12%, #fff9 50%, transparent 51%),
+        radial-gradient(1.5px 1.5px at 62% 30%, #fff7 50%, transparent 51%),
+        radial-gradient(1px 1px at 30% 42%, #fff6 50%, transparent 51%),
+        radial-gradient(1.5px 1.5px at 90% 55%, #fff6 50%, transparent 51%),
+        radial-gradient(1px 1px at 8% 70%, #fff5 50%, transparent 51%),
+        radial-gradient(ellipse at 50% 110%, #4a2a4f 0%, transparent 60%),
+        linear-gradient(var(--ink), var(--night) 45%, var(--night-2));
+      background-attachment: fixed;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 48px;
+    }
+
+    h1,
+    h2,
+    h3 {
+      font-family: "Mitr", "Prompt", "Sukhumvit Set", system-ui, sans-serif;
+      font-weight: 500;
+      line-height: 1.3;
+      margin: 0;
+      text-wrap: balance;
+    }
+
+    p {
+      margin: 0;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 3px;
+    }
+
+    /* ทุกฉากยึดไว้ด้านบนของจอ (ไม่จัดกึ่งกลางแนวตั้ง) ส่วนบนของฉากจึงอยู่ที่เดิมเสมอ
+     เมื่อข้อความด้านล่างยาวขึ้นหรือสั้นลง มีแต่กล่องข้อความที่ยืดหด */
+    #stage {
+      width: 100%;
+      max-width: 720px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      padding-top: clamp(12px, 7vh, 64px);
+    }
+
+    .scene {
+      animation: fade .8s cubic-bezier(.22, .8, .3, 1) both;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      text-align: center;
+    }
+
+    @keyframes fade {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    .scene.leaving {
+      opacity: 0;
+      transform: translateY(-10px);
+      transition: opacity .4s ease, transform .4s ease;
+      pointer-events: none;
+    }
+
+    .scene.leaving-box .talk-box {
+      opacity: 0;
+      transition: opacity .25s ease;
+    }
+
+    .scene.leaving-box {
+      pointer-events: none;
+    }
+
+    .scene.talk.cont {
+      animation: none;
+    }
+
+    .scene.talk.cont .talk-box {
+      animation: fadeIn .45s ease both;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    .btn {
+      background: var(--red);
+      border: 0;
+      border-radius: 999px;
+      padding: 11px 28px;
+      font-weight: 600;
+      color: #fff;
+      box-shadow: 0 6px 20px #d8442f55;
+      transition: transform .15s, filter .15s;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.1);
+    }
+
+    .btn:disabled {
+      opacity: .4;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn.ghost {
+      background: transparent;
+      border: 1px solid #ffffff44;
+      box-shadow: none;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .sub {
+      color: var(--mist);
+      max-width: 46ch;
+    }
+
+    /* ---------- หน้าแรก ---------- */
+    .title h1 {
+      font-size: clamp(34px, 8vw, 56px);
+      color: var(--paper);
+    }
+
+    .title .thai {
+      color: var(--gold);
+      font-size: 18px;
+    }
+
+    .torii-big {
+      width: min(240px, 60vw);
+      filter: drop-shadow(0 0 30px #d8442f66);
+    }
+
+    /* ---------- ผู้พิทักษ์ ---------- */
+    .mask {
+      width: 110px;
+      animation: float 5s ease-in-out infinite;
+      filter: drop-shadow(0 0 22px #e2b65a55);
+    }
+
+    @keyframes float {
+      50% {
+        transform: translateY(-8px);
+      }
+    }
+
+    .talk-box {
+      width: 100%;
+      background: #0c0b1ccc;
+      border: 1px solid #e2b65a55;
+      border-radius: 14px;
+      padding: 20px 22px;
+      text-align: left;
+      min-height: 130px;
+    }
+
+    .talk-box .who {
+      font-size: 12px;
+      letter-spacing: .16em;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .talk-box .line {
+      font-size: 18px;
+      animation: fade .5s ease both;
+    }
+
+    .talk-box {
+      position: relative;
+      padding-bottom: 40px;
+    }
+
+    .talk-box .tap {
+      position: absolute;
+      right: 18px;
+      bottom: 12px;
+      font-size: 12px;
+      color: var(--gold);
+      animation: blink 1.6s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      50% {
+        opacity: .25;
+      }
+    }
+
+    .scene.talk {
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ---------- บทที่ 1 ---------- */
+    .target-hint {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--mist);
+    }
+
+    .stamp {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border: 2px solid var(--red);
+      border-radius: 5px;
+      color: var(--red);
+      font-family: "Songti SC", "Noto Serif CJK SC", "MS Mincho", serif;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1;
+      background: #d8442f14;
+    }
+
+    .yard {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #ffffff22;
+      background: linear-gradient(#17133a, #2a1f4a 60%, #1b2a2a);
+    }
+
+    .yard svg.bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .yard .deco {
+      position: absolute;
+      font-size: clamp(18px, 4vw, 28px);
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+    }
+
+    .yard button.stamp {
+      position: absolute;
+      padding: 0;
+      opacity: .5;
+      transform: translate(-50%, -50%) rotate(var(--r));
+      transition: opacity .2s;
+    }
+
+    .yard button.stamp:hover {
+      opacity: .95;
+    }
+
+    .yard button.stamp.no {
+      animation: shake .4s;
+    }
+
+    .yard button.stamp.glow {
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+
+    .yard button.stamp.found {
+      opacity: 1;
+      background: var(--red);
+      color: #fff;
+      box-shadow: 0 0 30px 8px #e2b65aaa;
+    }
+
+    @keyframes shake {
+      25% {
+        transform: translate(-50%, -50%) rotate(var(--r)) translateX(-5px);
+      }
+
+      75% {
+        transform: translate(-50%, -50%) rotate(var(--r)) translateX(5px);
+      }
+    }
+
+    @keyframes pulse {
+      50% {
+        opacity: .95;
+        box-shadow: 0 0 18px 4px #e2b65a88;
+      }
+    }
+
+    .caption {
+      min-height: 2em;
+      color: var(--mist);
+      font-style: italic;
+    }
+
+    /* ---------- บทที่ 2 ---------- */
+    .lanterns {
+      display: flex;
+      gap: clamp(14px, 5vw, 44px);
+      justify-content: center;
+      padding-top: 10px;
+    }
+
+    .lantern-btn {
+      background: none;
+      border: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 6px;
+    }
+
+    .lantern {
+      --c: var(--red);
+      width: clamp(64px, 18vw, 96px);
+      aspect-ratio: 3 / 4;
+      border-radius: 46% / 38%;
+      background: radial-gradient(circle at 50% 55%, #fff8, var(--c) 55%, color-mix(in srgb, var(--c) 60%, #000));
+      box-shadow: 0 0 34px color-mix(in srgb, var(--c) 70%, transparent);
+      position: relative;
+      transform-origin: 50% -20px;
+      animation: sway 4s ease-in-out infinite;
+      transition: box-shadow .3s, filter .3s;
+    }
+
+    .lantern::before,
+    .lantern::after {
+      content: "";
+      position: absolute;
+      left: 28%;
+      right: 28%;
+      height: 9px;
+      background: #2a1d12;
+      border-radius: 3px;
+    }
+
+    .lantern::before {
+      top: -5px;
+    }
+
+    .lantern::after {
+      bottom: -5px;
+    }
+
+    .lantern-btn:nth-child(2) .lantern {
+      animation-delay: -1.3s;
+    }
+
+    .lantern-btn:nth-child(3) .lantern {
+      animation-delay: -2.6s;
+    }
+
+    @keyframes sway {
+
+      0%,
+      100% {
+        transform: rotate(-3deg);
+      }
+
+      50% {
+        transform: rotate(3deg);
+      }
+    }
+
+    .lantern-btn .name {
+      font-weight: 700;
+      letter-spacing: .08em;
+    }
+
+    .lantern-btn .mean {
+      font-size: 14px;
+      color: var(--mist);
+      max-width: 16ch;
+    }
+
+    .lanterns.picked .lantern-btn:not(.sel) {
+      opacity: .35;
+    }
+
+    .lantern-btn.sel .lantern {
+      box-shadow: 0 0 70px 12px color-mix(in srgb, var(--c) 80%, transparent);
+    }
+
+    /* ---------- บทที่ 3 ---------- */
+    .omikuji {
+      width: 110px;
+      height: 160px;
+      margin-top: 64px;
+      position: relative;
+      isolation: isolate;
+    }
+
+    .omikuji .body {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      border-radius: 12px 12px 18px 18px;
+      background: linear-gradient(90deg, #7a2a1c, var(--red) 45%, #7a2a1c);
+      border: 2px solid var(--gold);
+      display: grid;
+      place-items: center;
+      font-family: "Songti SC", "Noto Serif CJK SC", "MS Mincho", serif;
+      color: var(--gold);
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .omikuji.shaking {
+      animation: rattle .18s linear infinite;
+    }
+
+    @keyframes rattle {
+      25% {
+        transform: rotate(-9deg) translateY(-4px);
+      }
+
+      75% {
+        transform: rotate(9deg) translateY(2px);
+      }
+    }
+
+    .omikuji .stick {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 12px;
+      height: 80px;
+      margin-left: -6px;
+      background: #e9d5a7;
+      border-radius: 3px;
+      z-index: 0;
+      transition: transform .7s ease;
+    }
+
+    .omikuji.out .stick {
+      transform: translateY(-58px);
+    }
+
+    /* ใบเซียมซีแบบญี่ปุ่น (omikuji): กระดาษขาวแนวตั้ง กรอบแดง อักษรคันจิ */
+    .slip {
+      --cjk: "Hiragino Mincho ProN", "Yu Mincho", "Songti SC", "Noto Serif CJK JP", "MS Mincho", serif;
+      background: #fbf7ec;
+      color: #2b2019;
+      width: 100%;
+      max-width: 330px;
+      padding: 8px;
+      box-shadow: 0 14px 40px #0009;
+      animation: fade .7s ease both;
+    }
+
+    .slip .frame {
+      border: 2px solid var(--red);
+      outline: 1px solid var(--red);
+      outline-offset: -6px;
+      padding: 0 18px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .slip .head {
+      align-self: stretch;
+      margin: 0 -18px;
+      background: var(--red);
+      color: #fff;
+      font-family: var(--cjk);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: .5em;
+      text-indent: .5em;
+      padding: 8px 0;
+    }
+
+    .slip .no {
+      font-family: var(--cjk);
+      color: var(--red);
+      font-size: 15px;
+      letter-spacing: .3em;
+    }
+
+    .slip .no span {
+      font-family: inherit;
+      display: block;
+      font-size: 11px;
+      letter-spacing: .1em;
+      color: #2b201999;
+    }
+
+    .slip .rank {
+      font-family: var(--cjk);
+      font-size: 64px;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--red);
+    }
+
+    .slip .rank-th {
+      font-size: 13px;
+      letter-spacing: .2em;
+      color: var(--red);
+      margin-top: -10px;
+    }
+
+    .slip h3 {
+      font-size: 22px;
+      padding: 6px 0;
+      border-block: 1px solid #d8442f66;
+      align-self: stretch;
+    }
+
+    .slip .row {
+      display: flex;
+      gap: 12px;
+      align-self: stretch;
+      text-align: left;
+      align-items: flex-start;
+    }
+
+    .slip .row .tag {
+      writing-mode: vertical-rl;
+      flex: none;
+      font-family: var(--cjk);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: .25em;
+      color: #fff;
+      background: var(--red);
+      padding: 8px 3px;
+      border-radius: 2px;
+    }
+
+    .slip .row p {
+      font-size: 15px;
+      line-height: 1.75;
+    }
+
+    .slip .hanko {
+      width: 46px;
+      height: 46px;
+      border: 2px solid var(--red);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-family: var(--cjk);
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--red);
+      transform: rotate(-8deg);
+      opacity: .85;
+    }
+
+    .charms {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      width: 100%;
+    }
+
+    @media (max-width: 560px) {
+      .charms {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .charm {
+      background: #ffffff0d;
+      border: 1px solid #ffffff22;
+      border-radius: 12px;
+      padding: 12px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 14px;
+      transition: all .2s;
+    }
+
+    .charm .ico {
+      font-size: 28px;
+    }
+
+    .charm:hover {
+      background: #ffffff1a;
+    }
+
+    .charm.sel {
+      border-color: var(--gold);
+      background: #e2b65a22;
+      box-shadow: 0 0 22px #e2b65a55;
+    }
+
+    /* ---------- รางวัล / โคมพรทั้งสิบ / ตอนจบ ---------- */
+    .reward-ico {
+      font-size: 54px;
+      filter: drop-shadow(0 0 22px #e2b65a88);
+      animation: float 4s ease-in-out infinite;
+    }
+
+    .reward-ico .stamp {
+      width: 70px;
+      height: 70px;
+      font-size: 42px;
+      background: var(--red);
+      color: #fff;
+    }
+
+    .word {
+      font-family: "Mitr", "Prompt", "Sukhumvit Set", system-ui, sans-serif;
+      font-weight: 500;
+      font-size: clamp(28px, 7vw, 38px);
+      line-height: 1.4;
+      color: var(--gold);
+      text-shadow: 0 0 18px #e2b65a66;
+    }
+
+    .word::before,
+    .word::after {
+      content: "✦";
+      font-size: .5em;
+      vertical-align: middle;
+      margin: 0 .6em;
+      opacity: .8;
+    }
+
+    /* บันไดศาลเจ้า และจุดชมวิว */
+    .stairs {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #ffffff22;
+      background: linear-gradient(#17133a, #2a1f4a 70%, #1b2a2a);
+    }
+
+    .stairs .moon {
+      position: absolute;
+      left: 12%;
+      top: 12%;
+      width: 12%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #f4ead7;
+      opacity: .25;
+    }
+
+    .stairs .st {
+      position: absolute;
+      bottom: 0;
+      width: 9.4%;
+      background: linear-gradient(#6d6790, #37325a);
+      border-top: 3px solid #a9a3c9;
+      transition: border-color .4s;
+    }
+
+    .stairs .st.done {
+      border-top-color: var(--gold);
+    }
+
+    .stairs .tag,
+    .stairs .gate,
+    .stairs .me {
+      position: absolute;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .stairs .tag {
+      font-size: 12px;
+      color: var(--gold);
+      transform: translate(-50%, 0);
+    }
+
+    .stairs .gate {
+      font-size: clamp(30px, 8vw, 50px);
+      transform: translate(-50%, 0);
+    }
+
+    .stairs .me {
+      transform: translate(-50%, 0);
+      transition: left var(--t, .4s) ease, bottom var(--t, .4s) ease;
+    }
+
+    /* ตัวละครพิกเซล: เด้งและสลับขาสองเฟรมเหมือนสไปรต์ในเกม */
+    .hero {
+      display: block;
+      width: clamp(34px, 9vw, 52px);
+      image-rendering: pixelated;
+      animation: hop .5s steps(2, jump-none) infinite;
+    }
+
+    .hero .fb {
+      opacity: 0;
+    }
+
+    .hero .fa {
+      animation: frame .5s steps(1) infinite;
+    }
+
+    .hero .fb {
+      animation: frame .5s steps(1) -.25s infinite;
+    }
+
+    @keyframes hop {
+      0% {
+        transform: translateY(0);
+      }
+
+      100% {
+        transform: translateY(-7%);
+      }
+    }
+
+    @keyframes frame {
+      0% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0;
+      }
+    }
+
+    .view {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #ffffff22;
+    }
+
+    .view svg.bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .view .mask {
+      position: absolute;
+      right: 5%;
+      bottom: 4%;
+      width: clamp(48px, 13vw, 72px);
+    }
+
+    .blessings {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 24px 8px;
+      width: 100%;
+      max-width: 480px;
+      padding-top: 12px;
+    }
+
+    .bless {
+      background: none;
+      border: 0;
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      color: #ffffff66;
+    }
+
+    .bless .lantern {
+      width: clamp(34px, 10vw, 50px);
+      --c: #4a4566;
+      box-shadow: none;
+      filter: brightness(.55);
+    }
+
+    .bless.lit {
+      color: var(--gold);
+    }
+
+    .bless.lit .lantern {
+      --c: var(--lit);
+      filter: none;
+      box-shadow: 0 0 30px color-mix(in srgb, var(--lit) 75%, transparent);
+    }
+
+    .bless.cur .lantern {
+      box-shadow: 0 0 46px 8px color-mix(in srgb, var(--lit) 85%, transparent);
+    }
+
+    .bless-card {
+      width: 100%;
+      min-height: 128px;
+      background: #0c0b1ccc;
+      border: 1px solid #e2b65a55;
+      border-radius: 14px;
+      padding: 18px 22px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .bless-card small {
+      color: var(--gold);
+      letter-spacing: .14em;
+      font-size: 12px;
+    }
+
+    .bless-card .text {
+      font-size: 18px;
+      overflow-wrap: anywhere;
+    }
+
+    .bless-card .from {
+      color: var(--mist);
+      font-size: 14px;
+      text-align: right;
+    }
+
+    .ten {
+      letter-spacing: .3em;
+    }
+
+    .keep.wide {
+      grid-column: 1 / -1;
+    }
+
+    .keeps {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      width: 100%;
+    }
+
+    .keep {
+      background: #ffffff0d;
+      border: 1px solid #ffffff22;
+      border-radius: 12px;
+      padding: 14px;
+      text-align: left;
+      font-size: 15px;
+    }
+
+    .keep small {
+      color: var(--gold);
+      display: block;
+      letter-spacing: .1em;
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    button.keep {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      transition: border-color .2s, background .2s;
+    }
+
+    button.keep:hover {
+      border-color: var(--gold);
+      background: #e2b65a1a;
+    }
+
+    .keep .peek {
+      display: block;
+      font-size: 12px;
+      color: var(--gold);
+      margin-top: 4px;
+    }
+
+    /* หน้าต่างเปิดดูใบเซียมซีอีกครั้งในหน้าสุดท้าย */
+    .slip-pop {
+      border: 0;
+      padding: 20px 16px;
+      background: transparent;
+      color: var(--paper);
+      text-align: center;
+      width: min(380px, 94vw);
+      max-height: 94dvh;
+      overflow: auto;
+    }
+
+    .slip-pop[open] {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      animation: fade .45s ease both;
+    }
+
+    .slip-pop::backdrop {
+      background: #0c0b1cdd;
+      backdrop-filter: blur(3px);
+    }
+
+    .final h1 {
+      font-size: clamp(30px, 7vw, 46px);
+      color: var(--gold);
+    }
+
+    .credit {
+      margin-top: 40px;
+      font-size: 11px;
+      letter-spacing: .14em;
+      color: #ffffff55;
+      text-align: center;
+    }
+
+    .credit span {
+      color: var(--red);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main id="stage"></main>
+  <footer class="credit">© 2026 The Shrine of Ten Blessings<br>made with<span aria-label="love">♡</span> by melphiis</footer>
+
+  <script>
+    // =====================================================================
+    //  เนื้อหา — แก้ข้อความ เซียมซี และเครื่องรางได้ตรงนี้
+    // =====================================================================
+    const PLAYER = 'สมายด์';
+
+    const LANTERNS = [
+      {
+        id: 'red', color: '#d8442f', th: 'แสงสีแดง', name: 'Courage', mean: 'กล้าเริ่มอะไรใหม่ ๆ แม้ยังไม่รู้ว่าจะเจออะไร',
+        after: 'แสงแห่งความกล้านี่เอง~ กล้าไม่ได้แปลว่าไม่กลัวนะ แค่ยังก้าวต่อทั้งที่ใจเต้นตึกตักก็เก่งมากแล้ว'
+      },
+      {
+        id: 'gold', color: '#e2b65a', th: 'แสงสีทอง', name: 'Hope', mean: 'ยังเชื่อในสิ่งที่ใจอยากได้อยู่เสมอ',
+        after: 'แสงแห่งความหวังนี่เอง~ ตราบใดที่คุณยังเชื่ออยู่ ทางข้างหน้าก็ไม่มืดแน่นอน'
+      },
+      {
+        id: 'blue', color: '#5b8def', th: 'แสงสีน้ำเงิน', name: 'Wisdom', mean: 'เก็บเรื่องที่ผ่านมาเป็นบทเรียน แล้วโตขึ้นอีกนิด',
+        after: 'แสงแห่งปัญญานี่เอง~ ทุกเรื่องที่ผ่านมา กลายเป็นแสงให้ก้าวต่อไปของคุณหมดเลยนะ'
+      },
+    ];
+
+    const FORTUNES = [
+      { name: 'ลมต้นฤดู', text: 'มีเรื่องใหม่ ๆ กำลังพัดเข้ามาหานะ ถึงยังไม่รู้ว่าคืออะไร แต่คุณพร้อมกว่าที่ตัวเองคิดเยอะเลย', wish: 'ขอให้ปีนี้กล้าเปิดประตูบานที่ลังเลมานานสักทีน้า' },
+      { name: 'รากไม้ใต้ดิน', text: 'บางอย่างโตอยู่เงียบ ๆ แบบมองไม่เห็น สิ่งที่คุณค่อย ๆ ทำมาตลอด กำลังหยั่งรากแน่นขึ้นทุกวันเลย', wish: 'ขอให้ความพยายามที่ไม่มีใครเห็น ออกดอกสวย ๆ ในเวลาของมันนะ' },
+      { name: 'จันทร์เต็มดวง', text: 'ปีนี้จะมองอะไรชัดขึ้นเยอะเลย ทั้งสิ่งที่อยากได้จริง ๆ และสิ่งที่ไม่ต้องแบกไว้แล้วก็ได้', wish: 'ขอให้ใจสว่างพอจะเลือกสิ่งที่ใช่สำหรับตัวเองนะ' },
+      { name: 'สายน้ำไหลเอื่อย', text: 'ไม่ต้องรีบเลยน้า ทุกอย่างมีจังหวะของมัน สายน้ำไหลช้า ๆ ก็ยังไปถึงทะเลได้เหมือนกัน', wish: 'ขอให้ใจดีกับตัวเอง แล้วมีความสุขไประหว่างทางด้วยนะ' },
+      { name: 'ประทีปกลางสายฝน', text: 'อาจมีวันที่ฝนตกบ้าง แต่แสงของคุณไม่ดับง่ายอย่างที่กลัวหรอก แถมยังมีคนคอยบังลมให้เสมอด้วย', wish: 'ขอให้ทุกวันที่เหนื่อย มีใครสักคนอยู่ข้าง ๆ นะ' },
+      { name: 'นกออกจากรัง', text: 'ถึงเวลาลองบินไกลกว่าเดิมแล้วล่ะ ท้องฟ้ากว้างกว่าที่มองเห็นจากกิ่งไม้กิ่งเดิมเยอะเลย', wish: 'ขอให้ได้ไปที่ที่อยากไป และได้เป็นอย่างที่อยากเป็นนะ' },
+      { name: 'ดอกไม้ริมทาง', text: 'ความสุขของปีนี้แอบซ่อนอยู่ในเรื่องเล็ก ๆ ที่เกือบเดินผ่านไปนี่แหละ', wish: 'ขอให้มีเวลาหยุดมอง แล้วยิ้มได้กับวันธรรมดา ๆ นะ' },
+      { name: 'สะพานข้ามหมอก', text: 'ถึงยังมองไม่เห็นอีกฝั่ง แต่สะพานอยู่ใต้เท้าแล้วนะ ค่อย ๆ ก้าวไปทีละก้าวก็พอ', wish: 'ขอให้ความไม่แน่นอนกลายเป็นการผจญภัยสนุก ๆ นะ' },
+      { name: 'เมล็ดพันธุ์ในมือ', text: 'สิ่งที่ฝันไว้ไม่ได้อยู่ไกลเลย มันอยู่ในมือคุณแล้ว รอแค่ลงมือปลูกเท่านั้นเอง', wish: 'ขอให้ความฝันที่เก็บไว้ ได้เริ่มสักทีในปีนี้น้า' },
+      { name: 'ดาวประจำตัว', text: 'คุณมีแสงในแบบของตัวเองนะ ไม่ต้องสว่างเหมือนใครเลย ท้องฟ้ามีที่ให้ดาวทุกดวงอยู่แล้ว', wish: 'ขอให้รักตัวเองแบบที่เป็น และภูมิใจกับทางที่เลือกนะ' },
+    ];
+
+    const CHARMS = [
+      { ico: '🔥', name: 'ความกล้า', mean: 'ให้กล้าลองสิ่งใหม่ แม้ใจจะยังสั่น' },
+      { ico: '🌿', name: 'สุขภาพ', mean: 'ให้ทั้งกายทั้งใจแข็งแรงไปด้วยกัน' },
+      { ico: '🌙', name: 'การพักผ่อน', mean: 'ให้ได้พักแบบสบายใจ ไม่ต้องรู้สึกผิดเลย' },
+      { ico: '🤝', name: 'มิตรภาพ', mean: 'ให้มีคนดี ๆ อยู่รอบตัว และได้เป็นคนดี ๆ ของใครบางคน' },
+      { ico: '💗', name: 'ความรัก', mean: 'ให้ได้รักและได้รับความรัก เริ่มจากรักตัวเอง' },
+      { ico: '✨', name: 'แรงบันดาลใจ', mean: 'ให้มีไอเดียและไฟในการสร้างสิ่งที่ชอบ' },
+      { ico: '🪙', name: 'โชคลาภ', mean: 'ให้โอกาสดี ๆ เดินเข้ามาหาตอนที่พร้อมพอดี' },
+      { ico: '🧭', name: 'การเดินทาง', mean: 'ให้ได้ออกไปเที่ยวเห็นโลก แล้วกลับมาปลอดภัยทุกครั้ง' },
+      { ico: '🕊️', name: 'ความสงบ', mean: 'ให้ใจนิ่งได้ แม้วันที่รอบตัววุ่นวาย' },
+      { ico: '😊', name: 'รอยยิ้ม', mean: 'ให้มีเรื่องให้ยิ้มและหัวเราะได้ทุกวัน' },
+    ];
+
+    // พรทั้งสิบในฉากจบ — แทนด้วยคำอวยพรจริงได้ ใส่ชื่อคนอวยพรที่ from (เว้นว่างได้)
+    const BLESSINGS = [
+      { from: '', text: 'ขอให้ปีนี้เป็นปีที่ใจดีกับสมายด์มาก ๆ' },
+      { from: '', text: 'ขอให้สุขภาพแข็งแรง นอนหลับเต็มอิ่มทุกคืน' },
+      { from: '', text: 'ขอให้ได้กินของอร่อยบ่อย ๆ กับคนที่ชอบ' },
+      { from: '', text: 'ขอให้งานที่ตั้งใจออกมาดีอย่างที่หวัง' },
+      { from: '', text: 'ขอให้ได้ไปเที่ยวที่ที่อยากไปมานาน' },
+      { from: '', text: 'ขอให้มีเวลาให้ตัวเองได้ทำสิ่งที่รัก' },
+      { from: '', text: 'ขอให้เรื่องที่กังวลอยู่ค่อย ๆ คลี่คลาย' },
+      { from: '', text: 'ขอให้มีเรื่องให้หัวเราะเสียงดังทุกสัปดาห์' },
+      { from: '', text: 'ขอให้รู้ไว้ว่ามีคนรักและเอาใจช่วยอยู่เสมอ' },
+      { from: '', text: 'ขอให้ยิ้มได้สมชื่อไปตลอดทั้งปี' },
+    ];
+
+    // =====================================================================
+    //  ตัวเกม
+    // =====================================================================
+    const stage = document.getElementById('stage');
+    const state = { lantern: null, fortune: null, charm: null };
+    let step = 0;
+
+    const MASK = `<svg class="mask" viewBox="0 0 100 110" aria-hidden="true">
+  <path d="M50 4C80 4 94 26 92 54C90 84 70 106 50 106C30 106 10 84 8 54C6 26 20 4 50 4Z" fill="#f6efe2" stroke="#e2b65a" stroke-width="2"/>
+  <path d="M22 50q13-10 24 0q-12 6-24 0Z" fill="#14122b"/><path d="M54 50q11-10 24 0q-12 6-24 0Z" fill="#14122b"/>
+  <circle cx="50" cy="24" r="5" fill="#d8442f"/>
+  <path d="M18 66l14 3M19 74l12 1M82 66l-14 3M81 74l-12 1" stroke="#d8442f" stroke-width="3" stroke-linecap="round"/>
+  <path d="M41 86q9 5 18 0" stroke="#14122b" stroke-width="2" fill="none" stroke-linecap="round"/>
+</svg>`;
+
+    const TORII = `<svg class="torii-big" viewBox="0 0 200 150" aria-hidden="true">
+  <path d="M10 22q90 16 180 0l-6 14H16Z" fill="#d8442f"/><rect x="28" y="50" width="144" height="10" fill="#d8442f"/>
+  <rect x="44" y="34" width="14" height="116" fill="#d8442f"/><rect x="142" y="34" width="14" height="116" fill="#d8442f"/>
+  <rect x="94" y="34" width="12" height="18" fill="#b5341f"/>
+</svg>`;
+
+    function show(html, cls = '') {
+      stage.innerHTML = `<section class="scene ${cls}">${html}</section>`;
+      window.scrollTo(0, 0);
+      return stage.firstElementChild;
+    }
+    // เปลี่ยนฉาก: ให้ฉากเดิมค่อย ๆ จางออกก่อน แล้วฉากใหม่จึงค่อย ๆ ลอยเข้ามา
+    // ถ้าเป็นบทพูดต่อบทพูด (ภาพประกอบเดียวกัน) หน้ากากจะอยู่นิ่ง เปลี่ยนเฉพาะกล่องข้อความ
+    const LEAVE_MS = 420;
+    let leaving = false, keepMask = false;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function next() {
+      if (leaving) return;
+      const cur = STEPS[step][1], nxt = STEPS[step + 1][1];
+      keepMask = !!(cur.isTalk && nxt.isTalk && cur.art === nxt.art);
+      const scene = stage.firstElementChild;
+      if (!scene || calm) { step++; return run(); }
+      leaving = true;
+      scene.classList.add(keepMask ? 'leaving-box' : 'leaving');
+      setTimeout(() => { leaving = false; step++; run(); }, keepMask ? 260 : LEAVE_MS);
+    }
+    function run() {
+      STEPS[step][1]();
+      keepMask = false;
+    }
+
+    // ---- บทสนทนากับผู้พิทักษ์ ----
+    function talk(lines, art) {
+      const scene = () => {
+        const list = typeof lines === 'function' ? lines() : lines;
+        let i = 0;
+        const el = show(`${art || MASK}
+      <div class="talk-box" role="button" tabindex="0" aria-label="แตะเพื่ออ่านต่อ">
+        <div class="who">ผู้พิทักษ์ศาลเจ้า</div><p class="line" aria-live="polite"></p>
+        <span class="tap" aria-hidden="true">แตะหน้าจอเพื่ออ่านต่อ ▾</span>
+      </div>`, keepMask ? 'talk cont' : 'talk');
+        const line = el.querySelector('.line');
+        const draw = () => {
+          line.textContent = list[i];
+          line.style.animation = 'none'; line.offsetWidth; line.style.animation = '';
+        };
+        // แตะตรงไหนของหน้าจอก็อ่านต่อได้ (หรือกด Enter / Space) ตัวฟังถูกถอดออกเมื่อจบบทพูด
+        const ac = new AbortController();
+        let last = Date.now();
+        const advance = () => {
+          if (Date.now() - last < 250) return;          // กันแตะเบิ้ล และกันคลิกที่พาเข้ามาฉากนี้
+          last = Date.now();
+          if (++i < list.length) draw(); else { ac.abort(); next(); }
+        };
+        document.addEventListener('click', advance, { signal: ac.signal });
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); advance(); }
+        }, { signal: ac.signal });
+        draw();
+      };
+      scene.isTalk = true;
+      scene.art = art;
+      return scene;
+    }
+
+    // ---- หน้ารับรางวัล ----
+    function reward(get) {
+      return () => {
+        const r = get();
+        show(`<p class="eyebrow">ได้รับ</p>
+      <div class="reward-ico">${r.ico}</div>
+      <h2>${r.title}</h2>
+      <p class="sub">${r.desc}</p>
+      <p class="word">${r.word}</p>
+      <button class="btn">ไปต่อกันเลย</button>`).querySelector('button').onclick = next;
+      };
+    }
+
+    // ---- หน้าแรก ----
+    function title() {
+      show(`${TORII}
+    <p class="eyebrow">Three Trials of the Shrine</p>
+    <h1>The Shrine of<br>Ten Blessings</h1>
+    <p class="thai">ศาลเจ้าแห่งพรทั้งสิบ</p>
+    <p class="sub">การผจญภัยเล็ก ๆ ในวันเกิดของพี่มุย ไม่มีผิดถูก ไม่มีแพ้ชนะ ค่อย ๆ เล่นได้เลยนะ</p>
+    <button class="btn">เข้าไปในศาลเจ้ากัน</button>`, 'title').querySelector('button').onclick = next;
+    }
+
+    // ---- บทที่ 1: The Lost Seal ----
+    function gameSeal() {
+      const target = '福';
+      const decoys = ['月', '火', '水', '木', '山', '風'];
+      const slots = [[14, 30], [86, 26], [30, 62], [70, 58], [50, 40], [10, 84], [90, 82], [38, 88], [62, 86], [50, 16]]
+        .sort(() => Math.random() - .5).slice(0, 7);
+      const marks = [target, ...decoys].map((g, i) => {
+        const [x, y] = slots[i], r = Math.round(Math.random() * 50 - 25);
+        return `<button class="stamp" style="left:${x}%;top:${y}%;--r:${r}deg" data-g="${g}" aria-label="ตราสัญลักษณ์ ${g}">${g}</button>`;
+      }).join('');
+      const deco = [['🌸', 22, 14], ['🍃', 78, 44], ['🏮', 34, 36], ['🏮', 66, 36], ['🪨', 20, 90], ['🍂', 80, 92], ['🔔', 50, 28], ['🌿', 6, 56], ['🌿', 94, 60]]
+        .map(([e, x, y]) => `<span class="deco" style="left:${x}%;top:${y}%">${e}</span>`).join('');
+
+      const el = show(`<p class="eyebrow">บททดสอบที่ 1</p>
+    <h2>The Lost Seal</h2>
+    <div class="target-hint">ตราประทับที่หายไป <span class="stamp">${target}</span></div>
+    <div class="yard">
+      <svg class="bg" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true">
+        <circle cx="320" cy="50" r="26" fill="#f4ead733"/>
+        <path d="M0 230Q200 190 400 230V300H0Z" fill="#0c0b1c88"/>
+        <path d="M110 92q90 14 180 0l-5 12H115Z" fill="#d8442f99"/><rect x="126" y="118" width="148" height="9" fill="#d8442f99"/>
+        <rect x="140" y="104" width="13" height="130" fill="#d8442f99"/><rect x="247" y="104" width="13" height="130" fill="#d8442f99"/>
+        <path d="M170 300L185 234H215L230 300Z" fill="#ffffff14"/>
+      </svg>
+      ${deco}${marks}
+    </div>
+    <p class="caption" aria-live="polite">ลองมองหาตราประทับที่แอบซ่อนอยู่ในภาพดูนะ</p>`);
+
+      const caption = el.querySelector('.caption');
+      const misses = ['อันนี้ยังไม่ใช่น้า ไม่เป็นไร ลองดูอีกที', 'ใกล้แล้ว ๆ ค่อย ๆ มองนะ ไม่ต้องรีบเลย', 'ใจเย็น ๆ เดี๋ยวก็เจอ เราเชียร์อยู่นะ'];
+      let miss = 0, done = false;
+      el.querySelectorAll('button.stamp').forEach(b => b.onclick = () => {
+        if (done) return;
+        if (b.dataset.g === target) {
+          done = true;
+          b.classList.remove('glow'); b.classList.add('found');
+          caption.textContent = 'เจอแล้ว! เก่งมากเลย';
+          setTimeout(next, 1600);
+        } else {
+          b.classList.remove('no'); b.offsetWidth; b.classList.add('no');
+          caption.textContent = misses[miss % misses.length];
+          if (++miss >= 3) el.querySelector(`button.stamp[data-g="${target}"]`).classList.add('glow');
+        }
+      });
+    }
+
+    // ---- บทที่ 2: The Three Lanterns ----
+    function gameLanterns() {
+      const el = show(`<p class="eyebrow">บททดสอบที่ 2</p>
+    <h2>The Three Lanterns</h2>
+    <p class="sub">ดวงไหนเรียกใจที่สุด เลือกดวงนั้นเลย</p>
+    <div class="lanterns">${LANTERNS.map((l, i) => `
+      <button class="lantern-btn" data-i="${i}">
+        <div class="lantern" style="--c:${l.color}"></div>
+        <span class="name" style="color:${l.color}">${l.name}</span>
+        <span class="mean">${l.mean}</span>
+      </button>`).join('')}</div>
+    <button class="btn" disabled>เลือกแสงดวงนี้</button>`);
+      const wrap = el.querySelector('.lanterns'), ok = el.querySelector('.btn');
+      let pick = null;
+      wrap.querySelectorAll('.lantern-btn').forEach(b => b.onclick = () => {
+        pick = +b.dataset.i;
+        wrap.classList.add('picked');
+        wrap.querySelectorAll('.lantern-btn').forEach(x => x.classList.toggle('sel', x === b));
+        ok.disabled = false;
+      });
+      ok.onclick = () => { state.lantern = LANTERNS[pick]; next(); };
+    }
+
+    // ---- บทที่ 3: The Fortune Ceremony ----
+    function gameFortune() {
+      const el = show(`<p class="eyebrow">บททดสอบที่ 3</p>
+    <h2>The Fortune Ceremony</h2>
+    <p class="sub">เขย่ากระบอกเซียมซี แล้วลุ้นกันว่าใบไหนจะออกมาหานะ</p>
+    <div class="omikuji"><div class="stick"></div><div class="body">御籤</div></div>
+    <button class="btn">เขย่าเซียมซี</button>`);
+      const box = el.querySelector('.omikuji'), btn = el.querySelector('.btn');
+      btn.onclick = () => {
+        btn.disabled = true;
+        box.classList.add('shaking');
+        const n = Math.floor(Math.random() * FORTUNES.length);
+        state.fortune = { no: n + 1, ...FORTUNES[n] };
+        setTimeout(() => { box.classList.remove('shaking'); box.classList.add('out'); }, 1300);
+        setTimeout(next, 2400);
+      };
+    }
+    // ระดับโชคและเลขคันจิของเซียมซีแต่ละใบ (เรียงตามลำดับใน FORTUNES) ทุกใบเป็นโชคดี
+    const RANKS = [
+      ['大吉', 'มหาโชค'], ['吉', 'โชคดี'], ['大吉', 'มหาโชค'], ['中吉', 'โชคดีปานกลาง'], ['小吉', 'โชคดีเล็ก ๆ'],
+      ['大吉', 'มหาโชค'], ['吉', 'โชคดี'], ['末吉', 'โชคดีที่กำลังมา'], ['中吉', 'โชคดีปานกลาง'], ['大吉', 'มหาโชค'],
+    ];
+    const KANJI_NO = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+    // ใบเซียมซีหนึ่งใบ ใช้ทั้งตอนจับได้ และตอนเปิดดูอีกครั้งในหน้าสุดท้าย
+    function slipHTML(f) {
+      const [rank, rankTh] = RANKS[(f.no - 1) % RANKS.length];
+      return `<div class="slip"><div class="frame">
+      <div class="head" lang="ja">御神籤</div>
+      <div class="no" lang="ja">第${KANJI_NO[f.no - 1] || f.no}番<span>ใบที่ ${f.no} จาก ${FORTUNES.length}</span></div>
+      <div class="rank" lang="ja">${rank}</div>
+      <div class="rank-th">${rankTh}</div>
+      <h3>${f.name}</h3>
+      <div class="row"><span class="tag" lang="ja">運勢</span><p>${f.text}</p></div>
+      <div class="row"><span class="tag" lang="ja">願望</span><p>${f.wish}</p></div>
+      <div class="hanko" lang="ja">福</div>
+    </div></div>`;
+    }
+    function showFortune() {
+      show(`<p class="eyebrow">เซียมซีของ${PLAYER}</p>
+    ${slipHTML(state.fortune)}
+    <button class="btn">เก็บเซียมซีไว้</button>`).querySelector('button').onclick = next;
+    }
+    function gameCharm() {
+      const el = show(`<p class="eyebrow">บททดสอบที่ 3</p>
+    <h2>เครื่องรางทั้งสิบ</h2>
+    <p class="sub">เลือกชิ้นที่ชอบหนึ่งชิ้น ไว้พกติดตัวไปตลอดปีนี้นะ</p>
+    <div class="charms">${CHARMS.map((c, i) => `
+      <button class="charm" data-i="${i}"><span class="ico">${c.ico}</span>${c.name}</button>`).join('')}</div>
+    <p class="caption" aria-live="polite">ลองแตะดูความหมายของแต่ละชิ้นได้เลย</p>
+    <button class="btn" disabled>รับเครื่องรางชิ้นนี้</button>`);
+      const cap = el.querySelector('.caption'), ok = el.querySelector('.btn');
+      let pick = null;
+      el.querySelectorAll('.charm').forEach(b => b.onclick = () => {
+        pick = +b.dataset.i;
+        el.querySelectorAll('.charm').forEach(x => x.classList.toggle('sel', x === b));
+        cap.textContent = CHARMS[pick].mean;
+        ok.disabled = false;
+      });
+      ok.onclick = () => { state.charm = CHARMS[pick]; next(); };
+    }
+
+    // ---- ตัวละครพิกเซล (นักเดินทางตัวจิ๋วใส่ฮู้ดแดง) วาดจากตารางตัวอักษร 1 ตัว = 1 พิกเซล ----
+    const PIXEL = { k: '#2a1a2e', r: '#d8442f', s: '#ffd9b8', e: '#2a1a2e', p: '#ff9aa2', g: '#e2b65a', b: '#7a4a2b' };
+    const px = (rows, dy = 0) => rows.map((row, y) => [...row].map((c, x) =>
+      PIXEL[c] ? `<rect x="${x}" y="${y + dy}" width="1.03" height="1.03" fill="${PIXEL[c]}"/>` : '').join('')).join('');
+    const HERO = `<svg class="hero" viewBox="0 0 12 13" shape-rendering="crispEdges" role="img" aria-label="${PLAYER}">
+  ${px([
+      '....kkkkk...',
+      '...krrrrrk..',
+      '..krrrrrrrk.',
+      '..krrsssssk.',
+      '..krssesesk.',
+      '..krspssspk.',
+      '...krssssk..',
+      '..krrrrrrk..',
+      '.krrrrgrrrk.',
+      '.krrrrrrrrk.',
+      '.kkkkkkkkkk.',
+    ])}
+  <g class="fa">${px(['...kbk.kbk..', '...kkk.kkk..'], 11)}</g>
+  <g class="fb">${px(['....kbkbk...', '....kkkkk...'], 11)}</g>
+</svg>`;
+
+    // ---- บันไดศาลเจ้า: ครึ่งแรกยิ่งเดินยิ่งเหนื่อย (tired) ครึ่งหลังพักแล้วเดินสบาย ----
+    function gameStairs(from, to, tired) {
+      return () => {
+        const pos = n => n === 0 ? [2, 0] : [8.7 + (n - 1) * 9.4, 10 + (n - 1) * 7.5];
+        const say = tired
+          ? ['ฮึบ! เริ่มกันเลย', 'ยังไหว ๆ', 'เริ่มหอบนิด ๆ แล้วสิ…', 'ขาเริ่มล้าแล้ว… อีกนิดนะ', 'แฮ่ก… แฮ่ก… เหนื่อยจังเลย']
+          : ['โอ้ ขาเบาขึ้นเยอะเลย', 'ก้าวนี้สบายกว่าเดิมอีก', 'ใกล้ถึงแล้ว!', 'เห็นเสาโทริอิแล้ว!', 'ถึงยอดบันไดแล้ว เย้!'];
+        const el = show(`<p class="eyebrow">ทางขึ้นสู่พรทั้งสิบ</p>
+      <h2>บันไดศาลเจ้า</h2>
+      <div class="stairs">
+        <span class="moon"></span>
+        ${Array.from({ length: 10 }, (_, i) =>
+          `<div class="st${i < from ? ' done' : ''}" style="left:${4 + i * 9.4}%;height:${10 + i * 7.5}%"></div>`).join('')}
+        <span class="gate" style="left:${pos(10)[0]}%;bottom:${pos(10)[1]}%">⛩️</span>
+        <span class="me" style="left:${pos(from)[0]}%;bottom:${pos(from)[1]}%">${HERO}</span>
+      </div>
+      <p class="caption" aria-live="polite">${tired ? 'ค่อย ๆ ก้าวขึ้นไปทีละขั้นนะ' : 'พักแล้วค่อยยังชั่ว ไปต่อกันเลย!'}</p>
+      <button class="btn">ก้าวขึ้นบันได</button>`);
+        const me = el.querySelector('.me'), cap = el.querySelector('.caption'), btn = el.querySelector('.btn');
+        const sts = el.querySelectorAll('.st');
+        let n = from;
+        btn.onclick = () => {
+          const k = n - from, t = tired ? .4 + k * .35 : .35;   // ยิ่งเหนื่อย ยิ่งก้าวช้า
+          n++;
+          me.style.setProperty('--t', t + 's');
+          me.style.left = pos(n)[0] + '%';
+          me.style.bottom = pos(n)[1] + '%';
+          sts[n - 1].classList.add('done');
+          cap.textContent = say[k] || '';
+          btn.disabled = true;
+          setTimeout(() => {
+            btn.disabled = false;
+            if (n >= to) { btn.textContent = tired ? 'ขอพักแป๊บนึง…' : 'เข้าไปที่ลานโคม'; btn.onclick = next; }
+          }, t * 1000 + 200);
+        };
+      };
+    }
+
+    // ภาพวิวจากจุดชมวิวกลางบันได ใช้ประกอบบทพูดช่วงพักเหนื่อย
+    const VIEW = `<div class="view">
+  <svg class="bg" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0c0b1c"/><stop offset=".7" stop-color="#3a2a5c"/><stop offset="1" stop-color="#7a4a6a"/></linearGradient></defs>
+    <rect width="320" height="180" fill="url(#sky)"/>
+    <circle cx="70" cy="42" r="20" fill="#f4ead7" opacity=".9"/><circle cx="70" cy="42" r="32" fill="#f4ead7" opacity=".12"/>
+    <g fill="#fff"><circle cx="150" cy="20" r="1"/><circle cx="210" cy="36" r="1.2"/><circle cx="262" cy="18" r="1"/><circle cx="296" cy="52" r="1"/><circle cx="118" cy="58" r=".8"/><circle cx="24" cy="76" r="1"/><circle cx="180" cy="62" r=".8"/></g>
+    <path d="M0 118Q60 84 120 108T230 96T320 110V180H0Z" fill="#2a2148"/>
+    <path d="M0 136Q80 112 160 130T320 124V180H0Z" fill="#1c1735"/>
+    <g fill="#e2b65a"><circle cx="40" cy="146" r="1.4"/><circle cx="58" cy="151" r="1.2"/><circle cx="76" cy="144" r="1.4"/><circle cx="102" cy="150" r="1.2"/><circle cx="128" cy="146" r="1.5"/><circle cx="150" cy="153" r="1.2"/><circle cx="176" cy="147" r="1.4"/><circle cx="204" cy="151" r="1.2"/><circle cx="90" cy="157" r="1"/><circle cx="160" cy="160" r="1"/><circle cx="228" cy="145" r="1.3"/></g>
+    <path d="M0 166H320V180H0Z" fill="#0c0b1c"/>
+    <path d="M0 160H320M0 152H320" stroke="#d8442f" stroke-width="3"/>
+    <g fill="#d8442f"><rect x="18" y="150" width="4" height="30"/><rect x="98" y="150" width="4" height="30"/><rect x="178" y="150" width="4" height="30"/><rect x="258" y="150" width="4" height="30"/></g>
+  </svg>${MASK}
+</div>`;
+
+    // ---- ฉากจบ: จุดโคมพรทั้งสิบ ----
+    function gameBlessings() {
+      const lit = new Set();
+      const el = show(`<p class="eyebrow">The Ten Blessings</p>
+    <h2>โคมพรทั้งสิบ</h2>
+    <p class="sub">แตะจุดโคมทีละดวงนะ แต่ละดวงมีพรหนึ่งข้อรออยู่เลย</p>
+    <div class="blessings" style="--lit:${state.lantern.color}">${BLESSINGS.map((_, i) => `
+      <button class="bless" data-i="${i}" aria-label="โคมดวงที่ ${i + 1}">
+        <div class="lantern" style="animation-delay:${-i * .7}s"></div>${i + 1}
+      </button>`).join('')}</div>
+    <div class="bless-card" aria-live="polite">
+      <small class="no">จุดแล้ว 0 จาก ${BLESSINGS.length} ดวง</small>
+      <p class="text"></p><p class="from"></p>
+    </div>
+    <button class="btn" hidden>รับพรทั้งสิบ</button>`);
+      const no = el.querySelector('.no'), text = el.querySelector('.text'), from = el.querySelector('.from');
+      const ok = el.querySelector('.btn');
+      el.querySelectorAll('.bless').forEach(b => b.onclick = () => {
+        const i = +b.dataset.i, bl = BLESSINGS[i];
+        lit.add(i);
+        el.querySelectorAll('.bless').forEach(x => x.classList.toggle('cur', x === b));
+        b.classList.add('lit');
+        no.textContent = `พรข้อที่ ${i + 1} · จุดแล้ว ${lit.size} จาก ${BLESSINGS.length} ดวง`;
+        text.textContent = bl.text;
+        from.textContent = bl.from ? `จาก ${bl.from}` : '';
+        if (lit.size === BLESSINGS.length) ok.hidden = false;
+      });
+      ok.onclick = next;
+    }
+
+    function finale() {
+      const el = show(`<p class="eyebrow">Remember · Believe · Embrace</p>
+    <h1>สุขสันต์วันเกิดนะพี่</h1>
+    <p class="sub">จำเรื่องดี ๆ ที่ผ่านมา เชื่อในทางที่เลือก แล้วกอดทุกอย่างที่กำลังจะมาถึงไว้นะ</p>
+    <div class="keeps">
+      <div class="keep"><small>Shrine Seal</small>ตราประทับศาลเจ้า</div>
+      <div class="keep"><small>Blessing Token</small><span style="color:${state.lantern.color}">●</span> ${state.lantern.name}</div>
+      <button class="keep open" aria-haspopup="dialog"><small>เซียมซีใบที่ ${state.fortune.no}</small>${state.fortune.name}<span class="peek">แตะเพื่อเปิดอ่านอีกครั้ง ›</span></button>
+      <div class="keep"><small>เครื่องราง</small>${state.charm.ico} ${state.charm.name}</div>
+      <div class="keep wide"><small>พรทั้งสิบ</small><span class="ten" style="color:${state.lantern.color}">${'●'.repeat(BLESSINGS.length)}</span></div>
+    </div>
+    <button class="btn ghost">เล่นอีกรอบไหม</button>
+    <dialog class="slip-pop" aria-label="ใบเซียมซีของ${PLAYER}">
+      ${slipHTML(state.fortune)}
+      <button class="btn">พับเก็บไว้</button>
+    </dialog>`, 'final');
+      const pop = el.querySelector('dialog');
+      el.querySelector('.keep.open').onclick = () => pop.showModal();
+      pop.querySelector('.btn').onclick = () => pop.close();
+      pop.onclick = e => { if (e.target === pop) pop.close(); };   // แตะพื้นหลังเพื่อปิด
+      el.querySelector('.btn.ghost').onclick = () => { step = 0; run(); };
+    }
+
+    // =====================================================================
+    //  ลำดับเรื่อง — [บทที่, ฉาก]
+    // =====================================================================
+    // ช่วงพักเหนื่อย: เดินขึ้นบันไดจนเหนื่อย แวะพักที่จุดชมวิวกลางทาง แล้วค่อยเดินต่อ
+    const STAIRS_UP = gameStairs(0, 5, true);
+    const STAIRS_TOP = gameStairs(5, 10, false);
+    const REST = talk([
+      `แฮ่ก… เหนื่อยแล้วใช่ไหม อ๊ะ ดูสิ! ตรงนี้มีจุดชมวิวแอบซ่อนอยู่ด้วย แวะพักกันก่อนนะ`,
+      `ดูสิ มองลงไปเห็นทางที่เดินขึ้นมาทั้งหมดเลย มาไกลกว่าที่คิดเยอะเลยเนอะ`,
+      `ปีที่ผ่านมาก็เหมือนกันนะ คุณพยายามมาเยอะมาก บางวันเหนื่อยจนแทบไม่เหลือแรง แต่ก็ยังก้าวต่อทุกครั้งเลย เก่งมากแล้วนะ`,
+      `แต่รู้ไหม โคมที่ส่องสว่างมาทั้งคืน ก็ต้องได้เติมน้ำมันบ้างเหมือนกัน`,
+      `เหนื่อยก็พักได้นะ พักไม่ได้แปลว่าแพ้ แล้วก็ไม่ได้แปลว่าพยายามน้อยลงเลย`,
+      `แถมถ้าไม่หยุดพัก ก็คงไม่ได้เห็นวิวสวย ๆ แบบนี้ด้วย`,
+      `หายใจลึก ๆ สักที… พร้อมเมื่อไหร่ค่อยไปต่อด้วยกันนะ ยอดบันไดไม่หนีไปไหนหรอก`,
+    ], VIEW);
+
+    const STEPS = [
+      [0, title],
+      [0, talk([
+        `อ๊ะ… มีคนมาเยี่ยมศาลเจ้าด้วย`,
+        `คุณคือ${PLAYER}ใช่ไหม? เราคือผู้พิทักษ์ศาลเจ้าแห่งพรทั้งสิบเอง ยินดีที่ได้เจอนะ`,
+        `วันนี้เป็นวันของคุณ ศาลเจ้าเลยเปิดทางให้เป็นพิเศษ แต่ก่อนจะถึงพร มีบททดสอบเล็ก ๆ สามบทรออยู่นะ`,
+        `ไม่ต้องกังวลเลย ที่นี่ไม่มีคำตอบไหนผิดหรอก`,
+      ])],
+
+      [1, talk([
+        `แย่แล้ว… ตราประทับประจำศาลเจ้าหายไปไหนก็ไม่รู้ ถ้าไม่มีมัน ประตูสู่พรทั้งสิบก็เปิดไม่ได้เลย`,
+        `ช่วยเราหาหน่อยได้ไหม ระวังนิดนึงนะ ในลานมีตราหน้าตาคล้าย ๆ กันปนอยู่ด้วย`,
+      ])],
+      [1, gameSeal],
+      [1, talk([
+        `เจอแล้ว! จริง ๆ มันไม่ได้หายไปไหนเลย อยู่ในศาลเจ้านี้มาตลอดนี่เอง`,
+        `เวลาเรามัวตามหาสิ่งที่หายไป เคยลองหันมามองสิ่งที่ยังอยู่กับเราบ้างไหมนะ?`,
+        `ความกล้า ความพยายาม แล้วก็คนที่คอยอยู่ข้าง ๆ คุณ ทั้งหมดนี้ก็ไม่เคยหายไปไหนเหมือนกันนะ`,
+      ])],
+      [1, reward(() => ({
+        ico: `<span class="stamp">福</span>`, title: 'ตราประทับศาลเจ้า',
+        desc: 'ของแทนใจว่า สิ่งดี ๆ ที่มีอยู่แล้วก็มีค่ามากเลยนะ', word: 'Remember — จดจำ',
+      }))],
+
+      [2, talk([
+        `ประตูเปิดแล้ว ตามมาเลย~`,
+        `เราจะจุดโคมให้สามดวงนะ แต่ละดวงมีแสงและความหมายไม่เหมือนกัน`,
+        `ไม่ต้องเลือกดวงที่สว่างที่สุดนะ เลือกแสงที่อยากให้ส่องทางในปีนี้ก็พอ`,
+      ])],
+      [2, gameLanterns],
+      [2, talk(() => [
+        state.lantern.after,
+        `ไม่มีแสงไหนถูกหรือผิดเลยนะ ทุกทางพาไปเจออะไรดี ๆ ทั้งนั้น และนี่คือแสงที่คุณเลือกเอง`,
+      ])],
+      [2, reward(() => ({
+        ico: `<span style="color:${state.lantern.color}">●</span>`, title: `Blessing Token — ${state.lantern.name}`,
+        desc: `${state.lantern.th} เก็บไว้เตือนใจถึงสิ่งที่ตั้งใจไว้นะ`, word: 'Believe — เชื่อมั่น',
+      }))],
+
+      [3, talk([
+        `ผ่านมาสองบทแล้ว เก่งมาก! ถึงเวลาพิธีรับพรแล้วล่ะ`,
+        `ในหีบนี้มีเซียมซีสิบใบ กับเครื่องรางสิบชิ้นเลยนะ`,
+        `มาเขย่าเซียมซีกันก่อนดีกว่า`,
+      ])],
+      [3, gameFortune],
+      [3, showFortune],
+      [3, talk([
+        `เซียมซีบอกได้แค่ว่าอาจมีอะไรรออยู่ข้างหน้านะ แต่ไม่มีอะไรในศาลเจ้านี้มากำหนดได้หรอกว่าคุณต้องเป็นใคร`,
+        `ต่อไป ลองเลือกเครื่องรางหนึ่งชิ้นด้วยมือตัวเองดูนะ`,
+      ])],
+      [3, gameCharm],
+      [3, reward(() => ({
+        ico: state.charm.ico, title: `เครื่องรางแห่ง${state.charm.name}`,
+        desc: state.charm.mean, word: 'Embrace — โอบรับ',
+      }))],
+
+      [3, talk([
+        `โชคชะตาอาจส่งโอกาสมาให้ แต่คนที่บอกว่ามันมีความหมายยังไง ก็คือคุณเองนะ`,
+        `ผ่านครบสามบทแล้ว เย้! พรทั้งสิบรออยู่บนยอดบันไดศาลเจ้าโน่นแน่ะ`,
+        `บันไดยาวหน่อยนะ ค่อย ๆ เดินขึ้นไปด้วยกัน`,
+      ])],
+      [3, STAIRS_UP],
+      [3, REST],
+      [3, STAIRS_TOP],
+      [3, talk([
+        `ถึงแล้ว! เห็นไหม แวะพักระหว่างทาง ก็ยังมาถึงได้เหมือนกันนะ`,
+        `โคมสิบดวงนี้ยังดับอยู่เลย ช่วยจุดด้วยแสงที่เลือกไว้หน่อยนะ`,
+      ])],
+      [3, gameBlessings],
+      [3, talk([
+        `ดูสิ ศาลเจ้าสว่างขนาดนี้ได้ เพราะมีคนฝากพรไว้ให้คุณเยอะแยะเลย`,
+        `จำไว้นะ คุณไม่ได้เดินอยู่คนเดียวเลย`,
+        `ไปกันเถอะ ปีใหม่ของคุณรออยู่แล้ว~`,
+      ])],
+      [3, finale],
+    ];
+
+    // ทางลัดสำหรับทดสอบ: เปิด index.html#bless (หรือ #seal #lantern #fortune #charm #stairs #rest #final) เพื่อข้ามไปฉากนั้น
+    const JUMP = { seal: gameSeal, lantern: gameLanterns, fortune: gameFortune, charm: gameCharm, stairs: STAIRS_UP, rest: REST, bless: gameBlessings, final: finale };
+    const jumpTo = STEPS.findIndex(s => s[1] === JUMP[location.hash.slice(1)]);
+    if (jumpTo > 0) {
+      step = jumpTo;
+      state.lantern = LANTERNS[1];
+      state.fortune = { no: 1, ...FORTUNES[0] };
+      state.charm = CHARMS[9];
+    }
+    window.onhashchange = () => location.reload();
+
+    run();
+  </script>
+</body>
+
+</html>
